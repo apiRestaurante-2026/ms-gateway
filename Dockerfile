@@ -3,11 +3,16 @@ FROM node:20-alpine AS builder
 
 WORKDIR /app
 
-COPY package*.json ./
-RUN npm ci
+COPY ms-contracts/package*.json ./ms-contracts/
+COPY ms-contracts/ ./ms-contracts/
+RUN cd /app/ms-contracts && npm ci && npm run build
 
-COPY . .
-RUN rm -rf dist tsconfig.tsbuildinfo \
+COPY ms-gateway/package*.json ./ms-gateway/
+RUN cd /app/ms-gateway && npm ci
+
+COPY ms-gateway/ ./ms-gateway/
+RUN cd /app/ms-gateway \
+  && rm -rf dist tsconfig.tsbuildinfo \
   && npm run build \
   && npm prune --omit=dev
 
@@ -20,9 +25,10 @@ ENV NODE_ENV=production
 
 RUN apk add --no-cache dumb-init
 
-COPY --chown=node:node --from=builder /app/package*.json ./
-COPY --chown=node:node --from=builder /app/node_modules ./node_modules
-COPY --chown=node:node --from=builder /app/dist ./dist
+COPY --chown=node:node --from=builder /app/ms-gateway/package*.json ./
+COPY --chown=node:node --from=builder /app/ms-gateway/node_modules ./node_modules
+COPY --chown=node:node --from=builder /app/ms-gateway/dist ./dist
+COPY --chown=node:node --from=builder /app/ms-contracts ./ms-contracts
 
 USER node
 
