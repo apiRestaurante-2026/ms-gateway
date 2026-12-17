@@ -30,6 +30,10 @@ COPY --chown=node:node --from=builder /app/ms-gateway/node_modules ./node_module
 COPY --chown=node:node --from=builder /app/ms-gateway/dist ./dist
 COPY --chown=node:node --from=builder /app/ms-contracts ./ms-contracts
 
+RUN rm -rf /app/node_modules/@apirestaurante/contracts \
+  && cp -r /app/ms-contracts /app/node_modules/@apirestaurante/contracts \
+  && chown -R node:node /app/node_modules/@apirestaurante/contracts
+
 USER node
 
 EXPOSE 3000

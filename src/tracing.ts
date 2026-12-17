@@ -5,7 +5,7 @@ import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-http';
 const traceExporter = new OTLPTraceExporter();
 
 const sdk = new NodeSDK({
-  serviceName: 'ms-gateway',
+  serviceName: process.env.OTEL_SERVICE_NAME || 'ms-gateway',
   traceExporter,
   instrumentations: [getNodeAutoInstrumentations()],
 });
